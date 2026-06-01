@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전국 교육청 공지사항</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --accent: #2ea043;
+    --accent2: #388bfd;
+    --accent3: #f78166;
+    --tag-bg: #1f2937;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* 헤더 */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .header-meta {
+    font-size: 0.8rem;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* 메인 */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* 통계 바 */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    flex: 1;
+    min-width: 140px;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+  }
+
+  /* 필터 */
+  .filters {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    font-size: 0.9rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent2); }
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text2);
+    font-size: 0.9rem;
+  }
+  select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--accent2); }
+
+  /* 지역 태그 */
+  .region-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .tag {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text2);
+  }
+  .tag:hover { border-color: var(--accent2); color: var(--accent2); }
+  .tag.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+  /* 테이블 */
+  .table-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table-header-title {
+    font-size: 0.85rem;
+    color: var(--text2);
+  }
+  .count-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    background: var(--bg3);
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg3); }
+  td {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.875rem;
+    vertical-align: middle;
+  }
+  .td-region {
+    white-space: nowrap;
+  }
+  .region-badge {
+    display: inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    color: var(--accent2);
+  }
+  .td-title {
+    max-width: 500px;
+  }
+  .title-text {
+    color: var(--text);
+    text-decoration: none;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .title-text:hover { color: var(--accent2); text-decoration: underline; }
+  .office-name {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .td-date {
+    white-space: nowrap;
+    color: var(--text2);
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* 페이지네이션 */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .page-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .page-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .page-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* 로딩 */
+  .loading {
+    text-align: center;
+    padding: 4rem;
+    color: var(--text2);
+  }
+  .loading-spinner {
+    display: inline-block;
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty {
+    text-align: center;
+    padding: 4rem;
+    color: var(--text2);
+  }
+
+  /* 모달 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .modal-title { font-size: 1rem; font-weight: 600; line-height: 1.5; }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0.2rem;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-meta {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-meta-item {
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+  .modal-meta-item span { color: var(--text); }
+  .modal-body {
+    padding: 1.5rem;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--text2);
+    white-space: pre-wrap;
+  }
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 0.75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    border: 1px solid var(--border);
+  }
+  .btn-primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: var(--bg3); color: var(--text2); }
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .share-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: transform 0.3s;
+    z-index: 300;
+  }
+  .share-toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* 업데이트 시간 */
+  .updated-at {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      전국 교육청 공지사항
+    </div>
+    <div class="header-meta" id="headerMeta">데이터 로딩 중...</div>
+  </div>
+</header>
+
+<main>
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-card">
+      <div class="stat-label">전체 공지</div>
+      <div class="stat-value" id="statTotal">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">교육청 수</div>
+      <div class="stat-value" id="statOffices">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">검색 결과</div>
+      <div class="stat-value" id="statFiltered">-</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="제목 검색...">
+    </div>
+    <select id="regionSelect">
+      <option value="">전체 지역</option>
+    </select>
+    <select id="sortSelect">
+      <option value="date_desc">최신순</option>
+      <option value="date_asc">오래된순</option>
+      <option value="region">지역순</option>
+    </select>
+  </div>
+
+  <div class="region-tags" id="regionTags"></div>
+
+  <div class="updated-at" id="updatedAt"></div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-header-title">공지사항 목록</span>
+      <span class="count-badge" id="countBadge">0건</span>
+    </div>
+    <div id="tableContainer">
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <div>데이터를 불러오는 중...</div>
+      </div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-meta" id="modalMeta"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <a id="modalLink" href="#" target="_blank" class="btn btn-primary">🔗 원문 보기</a>
+      <button class="btn btn-secondary" onclick="shareNotice()">📤 공유하기</button>
+      <button class="btn btn-secondary" onclick="closeModalDirect()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="share-toast" id="shareToast">🔗 링크가 복사되었습니다!</div>
+
+<script>
+  let allData = [];
+  let filtered = [];
+  let currentPage = 1;
+  let currentNotice = null;
+  const PER_PAGE = 20;
+  const REGIONS = ['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+
+  // 데이터 로드
+  async function loadData() {
+    try {
+      const res = await fetch('data/raw/notices.json');
+      if (!res.ok) throw new Error('파일 없음');
+      allData = await res.json();
+      init();
+    } catch (e) {
+      document.getElementById('tableContainer').innerHTML = `
+        <div class="empty">
+          ⚠️ 데이터를 불러올 수 없습니다.<br>
+          <small style="color:var(--text2);margin-top:8px;display:block">notices.json 파일이 data/raw/ 폴더에 있는지 확인하세요.</small>
+        </div>`;
+    }
+  }
+
+  function init() {
+    // 통계
+    const offices = new Set(allData.map(d => d.office)).size;
+    document.getElementById('statTotal').textContent = allData.length.toLocaleString();
+    document.getElementById('statOffices').textContent = offices;
+
+    // 최신 크롤링 시간
+    const times = allData.filter(d => d.crawled_at).map(d => d.crawled_at).sort().reverse();
+    if (times.length) {
+      const t = new Date(times[0]);
+      document.getElementById('updatedAt').textContent = `마지막 업데이트: ${t.toLocaleString('ko-KR')}`;
+      document.getElementById('headerMeta').textContent = `총 ${allData.length}건 · ${offices}개 교육청`;
+    }
+
+    // 지역 셀렉트
+    const regionSel = document.getElementById('regionSelect');
+    REGIONS.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r; opt.textContent = r;
+      regionSel.appendChild(opt);
+    });
+
+    // 지역 태그
+    const tagsEl = document.getElementById('regionTags');
+    const allTag = document.createElement('div');
+    allTag.className = 'tag active';
+    allTag.textContent = '전체';
+    allTag.onclick = () => setRegionTag('');
+    allTag.dataset.region = '';
+    tagsEl.appendChild(allTag);
+
+    REGIONS.forEach(r => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = r;
+      tag.dataset.region = r;
+      tag.onclick = () => setRegionTag(r);
+      tagsEl.appendChild(tag);
+    });
+
+    // URL 파라미터로 공지 바로 열기
+    const params = new URLSearchParams(location.search);
+    const idx = params.get('notice');
+
+    applyFilter();
+
+    if (idx !== null) {
+      const notice = allData[parseInt(idx)];
+      if (notice) setTimeout(() => openModal(notice, parseInt(idx)), 300);
+    }
+  }
+
+  function setRegionTag(region) {
+    document.querySelectorAll('.tag').forEach(t => {
+      t.classList.toggle('active', t.dataset.region === region);
+    });
+    document.getElementById('regionSelect').value = region;
+    applyFilter();
+  }
+
+  function applyFilter() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const region = document.getElementById('regionSelect').value;
+    const sort = document.getElementById('sortSelect').value;
+
+    filtered = allData.filter(d => {
+      if (region && d.region !== region) return false;
+      if (q && !d.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (sort === 'date_desc') filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    else if (sort === 'date_asc') filtered.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    else if (sort === 'region') filtered.sort((a, b) => REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region));
+
+    currentPage = 1;
+    document.getElementById('statFiltered').textContent = filtered.length.toLocaleString();
+    document.getElementById('countBadge').textContent = `${filtered.length}건`;
+    render();
+  }
+
+  function render() {
+    const start = (currentPage - 1) * PER_PAGE;
+    const page = filtered.slice(start, start + PER_PAGE);
+
+    if (!page.length) {
+      document.getElementById('tableContainer').innerHTML = '<div class="empty">검색 결과가 없습니다.</div>';
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    let html = `<table><thead><tr>
+      <th>지역</th><th>제목</th><th>날짜</th>
+    </tr></thead><tbody>`;
+
+    page.forEach((d, i) => {
+      const globalIdx = allData.indexOf(d);
+      html += `<tr onclick="openModal(allData[${globalIdx}], ${globalIdx})">
+        <td class="td-region"><span class="region-badge">${d.region}</span></td>
+        <td class="td-title">
+          <div class="title-text">${escHtml(d.title)}</div>
+          <div class="office-name">${escHtml(d.office)}</div>
+        </td>
+        <td class="td-date">${d.date || '-'}</td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    document.getElementById('tableContainer').innerHTML = html;
+    renderPagination();
+  }
+
+  function renderPagination() {
+    const total = Math.ceil(filtered.length / PER_PAGE);
+    if (total <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+
+    let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+
+    const range = [];
+    for (let i = Math.max(1, currentPage-2); i <= Math.min(total, currentPage+2); i++) range.push(i);
+    if (range[0] > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>${range[0]>2?'<span style="color:var(--text2);padding:0 4px">…</span>':''}`;
+    range.forEach(p => {
+      html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    });
+    if (range[range.length-1] < total) html += `${range[range.length-1]<total-1?'<span style="color:var(--text2);padding:0 4px">…</span>':''}<button class="page-btn" onclick="goPage(${total})">${total}</button>`;
+    html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+
+    document.getElementById('pagination').innerHTML = html;
+  }
+
+  function goPage(p) {
+    const total = Math.ceil(filtered.length / PER_PAGE);
+    if (p < 1 || p > total) return;
+    currentPage = p;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openModal(notice, idx) {
+    currentNotice = { notice, idx };
+    document.getElementById('modalTitle').textContent = notice.title;
+    document.getElementById('modalMeta').innerHTML = `
+      <div class="modal-meta-item">지역 <span>${notice.region}</span></div>
+      <div class="modal-meta-item">교육청 <span>${notice.office}</span></div>
+      <div class="modal-meta-item">날짜 <span>${notice.date || '-'}</span></div>
+    `;
+    document.getElementById('modalBody').textContent = notice.content || '본문 내용이 없습니다.';
+    document.getElementById('modalLink').href = notice.url || '#';
+    document.getElementById('modalOverlay').classList.add('open');
+
+    // URL 업데이트 (공유용)
+    const url = new URL(location.href);
+    url.searchParams.set('notice', idx);
+    history.replaceState(null, '', url);
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+  }
+
+  function closeModalDirect() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    const url = new URL(location.href);
+    url.searchParams.delete('notice');
+    history.replaceState(null, '', url);
+  }
+
+  function shareNotice() {
+    if (!currentNotice) return;
+    const url = new URL(location.href);
+    url.searchParams.set('notice', currentNotice.idx);
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      const toast = document.getElementById('shareToast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  }
+
+  function escHtml(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // 이벤트
+  document.getElementById('searchInput').addEventListener('input', applyFilter);
+  document.getElementById('regionSelect').addEventListener('change', e => setRegionTag(e.target.value));
+  document.getElementById('sortSelect').addEventListener('change', applyFilter);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+  loadData();
+</script>
+</body>
+</html>
