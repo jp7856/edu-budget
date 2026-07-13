@@ -1,0 +1,20 @@
+# 크롤러
+requests==2.32.3
+beautifulsoup4==4.12.3
+lxml==5.3.0
+
+# RAG
+openai==1.51.0
+chromadb==0.5.20
+langchain==0.3.7
+langchain-openai==0.2.7
+
+# API 서버
+fastapi==0.115.0
+uvicorn==0.31.0
+python-dotenv==1.0.1
+
+# 유틸
+tqdm==4.66.5
+
+
